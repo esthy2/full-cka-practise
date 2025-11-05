@@ -623,9 +623,46 @@ chmod +x /root/setup_scenario_only.sh
 ```
 /root/setup_scenario_only.sh clean
 
+# Gateway API CRDs aren’t installed in this KillerCoda cluster. So, we have to Fix it in three quick steps:
+
+## 1) Verify what’s missing
+```
+kubectl api-resources | grep -E 'Gateway(Class)?|HTTPRoute' || echo "Gateway API not installed"
+```
+
+If you don’t see ##gatewayclasses, gateways, httproutes, install the CRDs.
+
+## 2) Install the Gateway API CRDs (standard profile)
+
+(Internet access required in the lab.)
+```
+# Standard install (stable Gateway API)
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.1.0/standard-install.yaml
+
+# Re-check
+kubectl api-resources | grep -E 'Gateway(Class)?|HTTPRoute'
+```
+If v1.1.0 doesn’t fetch in your lab, try v1.0.0 or the latest you can reach:
+.../releases/download/v1.0.0/standard-install.yaml 
+
+## 3) Ensure a GatewayClass named nginx exists
+
+Your scenario says it’s already installed, but if it isn’t, create a minimal placeholder so your YAMLs apply (note: without a real controller, traffic won’t route—this is fine for object-creation practice).
+```
+cat <<'EOF' | kubectl apply -f -
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: nginx
+spec:
+  controllerName: example.com/gateway-controller
+EOF
+
+kubectl get gatewayclass
+```
 
 
-# Quick Map (what each case sets up)
+## Quick Map (what each case sets up)
 
 #Q1: ns=nginx-static, Deployment nginx-static, ConfigMap nginx-config → you enforce TLSv1.3 & validate with curl.
 
