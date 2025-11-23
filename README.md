@@ -220,7 +220,7 @@ apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
   name: user-p0
-value: 100000
+value: 10000
 globalDefault: false
 description: "Baseline user priority"
 ---
@@ -228,7 +228,7 @@ apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
   name: user-p1
-value: 100001
+value: 100000
 globalDefault: false
 description: "Slightly higher user priority"
 EOF
